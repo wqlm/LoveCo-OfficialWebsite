@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="loveco-api-base" content="https://api.loveco.gasairea.com">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>LoveCo 权益兑换</title>
+<style>body{font:16px system-ui;color:#23252b;background:#f4f6f8;margin:0}main{max-width:420px;margin:10vh auto;padding:24px}
+h1{font-size:26px}label{display:block;margin:24px 0}input,button{box-sizing:border-box;width:100%;padding:14px;border:1px solid #c9ced6;border-radius:6px;font:inherit}
+input{display:block;margin-top:10px;background:white}button{background:#2167dc;color:white;border:0;cursor:pointer}button:disabled{opacity:.5}#result{line-height:1.6}</style>
+<main><h1>LoveCo 权益兑换</h1><form id="form"><label>注册手机号<input name="phone" autocomplete="tel" inputmode="numeric" pattern="1[0-9]{10}" maxlength="11" required></label>
+<label>兑换码<input name="code" autocomplete="off" maxlength="64" required></label><button id="submit">确认兑换</button></form><p id="result" role="status"></p></main>
+<script>const f=document.querySelector('#form'),b=document.querySelector('#submit'),r=document.querySelector('#result');
+const base=document.querySelector('meta[name="loveco-api-base"]').content.replace(/\/$/,'');
+f.addEventListener('submit',async e=>{e.preventDefault();b.disabled=true;const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);try{const res=await fetch(base+'/v1/redeem/public',{method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
+const data=await res.json();r.textContent=res.ok?data.message:(data.error?.message||'兑换失败，请稍后重试');}catch(e){r.textContent='网络连接失败，请稍后重试';}finally{clearTimeout(timeout);let n=20;b.textContent=n+' 秒后可再次兑换';const t=setInterval(()=>{n--;b.textContent=n?n+' 秒后可再次兑换':'确认兑换';if(!n){clearInterval(t);b.disabled=false;}},1000);}});</script></html>
