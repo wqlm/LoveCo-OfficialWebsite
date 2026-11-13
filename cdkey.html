@@ -1,12 +1,144 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8">
-<meta name="loveco-api-base" content="https://api.loveco.gasairea.com">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>LoveCo 权益兑换</title>
-<style>body{font:16px system-ui;color:#23252b;background:#f4f6f8;margin:0}main{max-width:420px;margin:10vh auto;padding:24px}
-h1{font-size:26px}label{display:block;margin:24px 0}input,button{box-sizing:border-box;width:100%;padding:14px;border:1px solid #c9ced6;border-radius:6px;font:inherit}
-input{display:block;margin-top:10px;background:white}button{background:#2167dc;color:white;border:0;cursor:pointer}button:disabled{opacity:.5}#result{line-height:1.6}</style>
-<main><h1>LoveCo 权益兑换</h1><form id="form"><label>注册手机号<input name="phone" autocomplete="tel" inputmode="numeric" pattern="1[0-9]{10}" maxlength="11" required></label>
-<label>兑换码<input name="code" autocomplete="off" maxlength="64" required></label><button id="submit">确认兑换</button></form><p id="result" role="status"></p></main>
-<script>const f=document.querySelector('#form'),b=document.querySelector('#submit'),r=document.querySelector('#result');
-const base=document.querySelector('meta[name="loveco-api-base"]').content.replace(/\/$/,'');
-f.addEventListener('submit',async e=>{e.preventDefault();b.disabled=true;const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);try{const res=await fetch(base+'/v1/redeem/public',{method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
-const data=await res.json();r.textContent=res.ok?data.message:(data.error?.message||'兑换失败，请稍后重试');}catch(e){r.textContent='网络连接失败，请稍后重试';}finally{clearTimeout(timeout);let n=20;b.textContent=n+' 秒后可再次兑换';const t=setInterval(()=>{n--;b.textContent=n?n+' 秒后可再次兑换':'确认兑换';if(!n){clearInterval(t);b.disabled=false;}},1000);}});</script></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="loveco-api-base" content="https://api.loveco.gasairea.com/dev-api">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#E8ECFD">
+  <title>权益兑换 · LoveCo</title>
+  <link rel="icon" type="image/png" href="./assets/loveco.png">
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #E8ECFD;
+      --ink: #22222B;
+      --muted: #8A8B95;
+      --field: #F4F4F7;
+      --accent: #5766F2;
+      --accent-strong: #4553E4;
+      font-family: "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+      font-synthesis: none;
+      -webkit-text-size-adjust: 100%;
+    }
+    * { box-sizing: border-box; letter-spacing: 0; }
+    body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+    .site-header { width: min(100% - 64px, 1120px); min-height: 80px; margin: 0 auto; display: flex; align-items: center; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 25px; font-weight: 750; color: #282632; line-height: 1; }
+    .brand img { width: 36px; height: 36px; border-radius: 8px; }
+    main { flex: 1; display: flex; align-items: center; width: min(100% - 48px, 380px); margin: 0 auto; padding: 36px 0 116px; }
+    .redeem-form { width: 100%; }
+    h1 { font-size: 22px; line-height: 1.5; font-weight: 650; margin: 0 0 32px; }
+    .field + .field { margin-top: 20px; }
+    label { display: block; margin: 0 0 9px 3px; font-size: 13px; line-height: 1.5; font-weight: 500; color: #70727E; }
+    input { display: block; width: 100%; min-width: 0; height: 48px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--field); color: var(--ink); font: inherit; font-size: 16px; transition: box-shadow .15s; }
+    input::placeholder { color: #A9ABB4; font-size: 15px; opacity: 1; }
+    input:focus { outline: none; box-shadow: 0 0 0 2px #5766F25C; }
+    input:read-only { color: var(--muted); }
+    .submit { width: 100%; min-height: 46px; padding: 11px 20px; border: 0; border-radius: 999px; background: var(--accent); color: #FFF; display: flex; justify-content: center; align-items: center; gap: 9px; margin-top: 32px; font: inherit; font-size: 15px; line-height: 24px; font-weight: 600; box-shadow: 0 6px 14px #5766F22E; cursor: pointer; touch-action: manipulation; transition: background .15s; }
+    .submit:hover:not(:disabled) { background: var(--accent-strong); }
+    .submit:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 4px; }
+    .submit:disabled { cursor: default; background: #AEB3F4; box-shadow: none; }
+    .spinner { display: none; }
+    .submit[data-loading="true"] .spinner { display: block; width: 15px; height: 15px; border: 2px solid #FFFFFF70; border-top-color: #FFF; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .result { margin: 18px 4px 0; font-size: 13px; line-height: 1.7; color: #BF5364; overflow-wrap: anywhere; }
+    .result:empty { display: none; }
+    .result[data-state="success"] { color: #398675; }
+    @media (max-width: 600px) {
+      .site-header { width: calc(100% - 48px); min-height: 72px; }
+      .brand { font-size: 23px; }
+      .brand img { width: 32px; height: 32px; }
+      main { padding-top: 24px; padding-bottom: 96px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+      .submit[data-loading="true"] .spinner { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand"><img src="./assets/loveco.png" alt="" width="36" height="36">LoveCo</div>
+  </header>
+  <main>
+    <form id="form" class="redeem-form" aria-label="LoveCo 权益兑换">
+      <h1>权益兑换</h1>
+      <div class="field">
+        <label for="phone">注册手机号</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel-national" inputmode="numeric" pattern="1[0-9]{10}" maxlength="11" placeholder="请输入手机号" required>
+      </div>
+      <div class="field">
+        <label for="code">兑换码</label>
+        <input id="code" name="code" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="请输入兑换码" required>
+      </div>
+      <button id="submit" class="submit" type="submit"><span class="spinner" aria-hidden="true"></span><span id="button-label">确认兑换</span></button>
+      <p id="result" class="result" role="status" aria-live="polite" aria-atomic="true"></p>
+    </form>
+  </main>
+  <script>
+    const form = document.querySelector('#form');
+    const button = document.querySelector('#submit');
+    const buttonLabel = document.querySelector('#button-label');
+    const result = document.querySelector('#result');
+    const base = document.querySelector('meta[name="loveco-api-base"]').content.replace(/\/$/, '');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (button.disabled) return;
+      const phone = form.elements.phone.value.trim();
+      const code = form.elements.code.value.trim();
+      if (!code) {
+        form.elements.code.value = '';
+        form.elements.code.reportValidity();
+        return;
+      }
+      button.disabled = true;
+      button.dataset.loading = 'true';
+      buttonLabel.textContent = '正在兑换';
+      form.setAttribute('aria-busy', 'true');
+      form.elements.phone.readOnly = true;
+      form.elements.code.readOnly = true;
+      result.textContent = '';
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      try {
+        const response = await fetch(base + '/v1/redeem/public', {
+          method: 'POST',
+          signal: controller.signal,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone, code })
+        });
+        const data = await response.json();
+        result.dataset.state = response.ok ? 'success' : 'error';
+        result.textContent = response.ok
+          ? (data.message || '兑换成功，请前往 LoveCo App 查看权益。')
+          : (data.error?.message || '兑换失败，请核对手机号和兑换码后重试。');
+      } catch (error) {
+        result.dataset.state = 'error';
+        result.textContent = error.name === 'AbortError'
+          ? '请求超时，请稍后重试。若已到账，请勿重复兑换。'
+          : '网络连接失败，请稍后重试。';
+      } finally {
+        clearTimeout(timeout);
+        delete button.dataset.loading;
+        form.removeAttribute('aria-busy');
+        form.elements.phone.readOnly = false;
+        form.elements.code.readOnly = false;
+        const cooldownEnd = Date.now() + 20000;
+        const updateCooldown = () => {
+          const seconds = Math.max(0, Math.ceil((cooldownEnd - Date.now()) / 1000));
+          buttonLabel.textContent = seconds ? seconds + ' 秒后可再次兑换' : '确认兑换';
+          if (!seconds) {
+            clearInterval(timer);
+            button.disabled = false;
+          }
+        };
+        const timer = setInterval(updateCooldown, 1000);
+        updateCooldown();
+      }
+    });
+  </script>
+</body>
+</html>
