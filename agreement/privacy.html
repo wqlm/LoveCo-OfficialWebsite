@@ -148,7 +148,7 @@
     <h1>LoveCo隐私协议</h1>
     <div class="version-info">
       生效日期：2026年10月1日<br>
-      更新日期：
+      更新日期：2026年12月13日
     </div>
   </div>
 
@@ -386,6 +386,51 @@
     <p>
       为适配LoveCo在不同手机设备上的使用体验，并实现手机号登录、第三方平台帐号登录、语音识别、第三方支付等功能，LoveCo接入了第三方SDK，其提供方涵盖手机设备厂商、社交平台、通讯运营商、第三方支付等机构。为使您能在不同设备或第三方平台上正常使用相应功能，部分第三方SDK可能调用您的设备权限、获取相关信息。各SDK调用的权限类型及获取的信息可能存在差异，或包括获取位置信息、读/写外部存储卡、读取手机状态和身份、查看WLAN连接、检索正在运行的应用、检索已安装应用列表等。各第三方SDK具体调用的权限类型及其收集、使用个人信息的方式，建议您查阅对应SDK的服务协议及隐私协议加以了解。
     </p>
+
+    <p>我们接入的部分第三方SDK基本情况如下，包括SDK名称、开发者信息、收集个人信息范围、使用目的及SDK隐私政策链接：</p>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>SDK名称</th>
+            <th>开发者信息</th>
+            <th>收集个人信息范围</th>
+            <th>使用目的</th>
+            <th>SDK隐私政策链接</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>APP支付客户端SDK（com.alipay.sdk）</td>
+            <td>支付宝(杭州)信息技术有限公司</td>
+            <td>网络状态信息、设备标识（如Android ID、OAID、IMEI、IMSI、IDFV、MAC地址）、应用列表信息、基站网络信息、设备硬件参数、订单交易信息。</td>
+            <td>实现App订单支付、交易核验、资金结算，并用于支付风控、盗刷识别、交易欺诈防控和支付环境安全校验。</td>
+            <td><a href="https://opendocs.alipay.com/open/54/01g6qm#%E6%94%AF%E4%BB%98%E5%AE%9D%20App%20%E6%94%AF%E4%BB%98%E5%AE%A2%E6%88%B7%E7%AB%AF%20SDK%20%E9%9A%90%E7%A7%81%E6%94%BF%E7%AD%96" target="_blank">https://opendocs.alipay.com/open/54/01g6qm#%E6%94%AF%E4%BB%98%E5%AE%9D%20App%20%E6%94%AF%E4%BB%98%E5%AE%A2%E6%88%B7%E7%AB%AF%20SDK%20%E9%9A%90%E7%A7%81%E6%94%BF%E7%AD%96</a></td>
+          </tr>
+          <tr>
+            <td>号码认证-android（com.mobile.auth）</td>
+            <td>阿里巴巴云计算（北京）有限公司</td>
+            <td>网络状态信息、手机号码、应用列表信息、SIM卡识别码（ICCID）、设备标识（如IMEI、OAID、IMSI）、SIM卡序列号、基站信息。</td>
+            <td>提供手机号一键登录、手机号短信登录功能，发送验证码。</td>
+            <td><a href="https://terms.aliyun.com/legal-agreement/terms/suit_bu1_ali_cloud/suit_bu1_ali_cloud202112211045_86198.html?spm=a2c4g.11186623.0.0.727039eb0HflH4" target="_blank">https://terms.aliyun.com/legal-agreement/terms/suit_bu1_ali_cloud/suit_bu1_ali_cloud202112211045_86198.html?spm=a2c4g.11186623.0.0.727039eb0HflH4</a></td>
+          </tr>
+          <tr>
+            <td>微信OpenSDK Android（com.tencent.mm.opensdk）</td>
+            <td>深圳市腾讯计算机系统有限公司</td>
+            <td>设备标识符（如IMEI、Android ID、Serial、IDFV）、MAC地址、WLAN接入点、分享图片或内容。</td>
+            <td>支持微信登录、微信分享。</td>
+            <td><a href="https://support.weixin.qq.com/cgi-bin/mmsupportacctnodeweb-bin/pages/RYiYJkLOrQwu0nb8" target="_blank">https://support.weixin.qq.com/cgi-bin/mmsupportacctnodeweb-bin/pages/RYiYJkLOrQwu0nb8</a></td>
+          </tr>
+          <tr>
+            <td>联通认证SDK（com.unicom.online.account）</td>
+            <td>联通在线信息科技有限公司</td>
+            <td>网络类型、网络地址、运营商类型、本机手机号、手机设备类型、手机操作系统、硬件厂商。</td>
+            <td>识别用户的手机号码快速登录，以及实现业务风控。</td>
+            <td><a href="https://msv6.wosms.cn/html/oauth/protocol2.html" target="_blank">https://msv6.wosms.cn/html/oauth/protocol2.html</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <p>想进一步了解我们接入的第三方SDK情况，请阅读 <a href="https://loveco.gasairea.com/agreement/third-party-sdk-list.html" target="_blank">《LoveCo第三方信息共享清单》</a>。</p>
   </div>
